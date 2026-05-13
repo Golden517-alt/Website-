@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Your Name</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --white: #ffffff;
+    --black: #0a0a0a;
+    --accent: #c8a96e;
+    --transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  #cursor-dot {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--black);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+  }
+
+  /* ─── BLOB SVG CANVAS ─── */
+  #blob-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 100;
+    overflow: visible;
+  }
+
+  /* ─── PAGE SECTIONS ─── */
+  .page {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    scroll-snap-align: start;
+    overflow: hidden;
+  }
+
+  /* ══════════════════════════════
+     PAGE 1 — HERO
+  ══════════════════════════════ */
+  #page1 {
+    background: var(--white);
+  }
+
+  /* Background image layer (image 1 — always visible) */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('1000019363.png');
+    background-size: cover;
+    background-position: center top;
+    z-index: 1;
+    transition: transform 0.1s linear;
+  }
+
+  /* Reveal layer (image 2 — shown under blob) */
+  .hero-reveal {
+    position: absolute;
+    inset: 0;
+    background-image: url('1000013751.png');
+    background-size: cover;
+    background-position: center top;
+    z-index: 2;
+    clip-path: url(#blob-clip);
+    -webkit-clip-path: url(#blob-clip);
+    transition: transform 0.1s linear;
+  }
+
+  /* Wave lines overlay */
+  #wave-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.12;
+  }
+
+  /* UI layer above everything */
+  .hero-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    padding: 44px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 5.5vw, 5rem);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+    transition: color var(--transition);
+  }
+
+  .hero-name span { display: block; }
+  .hero-name .last { font-style: italic; font-weight: 400; }
+
+  .nav-link {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    text-shadow: 0 1px 12px rgba(0,0,0,0.4);
+    transition: color var(--transition), opacity var(--transition);
+    cursor: none;
+  }
+  .nav-link:hover { opacity: 0.7; }
+
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .scroll-hint {
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: color var(--transition);
+  }
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: currentColor;
+    animation: scrollLine 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes scrollLine { from { width: 20px; } to { width: 55px; } }
+
+  .social-icons {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .social-icons a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    color: var(--white);
+    text-decoration: none;
+    transition: color var(--transition), transform var(--transition);
+    cursor: none;
+    filter: drop-shadow(0 1px 6px rgba(0,0,0,0.5));
+  }
+  .social-icons a:hover { transform: translateY(-3px); }
+  .social-icons svg { width: 22px; height: 22px; fill: currentColor; }
+
+  /* ══════════════════════════════
+     PAGE 2 — ABOUT
+  ══════════════════════════════ */
+  #page2 {
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .about-image-col {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-image-col img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    filter: grayscale(20%) contrast(1.05);
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+
+  #page2:hover .about-image-col img { transform: scale(1.0); }
+
+  .about-image-col::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent 60%, var(--black));
+  }
+
+  .about-text-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 72px 80px 60px;
+  }
+
+  .page-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .page-label::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+
+  .about-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 3.8vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 36px;
+    letter-spacing: -0.01em;
+  }
+  .about-heading em { font-style: italic; font-weight: 400; color: var(--accent); }
+
+  .about-body {
+    font-size: 1.15rem;
+    line-height: 1.85;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    max-width: 420px;
+    margin-bottom: 48px;
+  }
+
+  .about-stats {
+    display: flex;
+    gap: 40px;
+  }
+
+  .stat-item { display: flex; flex-direction: column; gap: 6px; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ══════════════════════════════
+     PAGE 3 — WORK
+  ══════════════════════════════ */
+  #page3 {
+    background: #f5f3ef;
+    display: flex;
+    flex-direction: column;
+    padding: 60px 72px;
+  }
+
+  .work-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 52px;
+  }
+
+  .work-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 900;
+    color: var(--black);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .work-heading em { font-style: italic; font-weight: 400; }
+
+  .work-count {
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    color: rgba(0,0,0,0.4);
+    text-transform: uppercase;
+    padding-bottom: 8px;
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    flex: 1;
+  }
+
+  .work-card {
+    position: relative;
+    background: var(--white);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: none;
+    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .work-card:hover { transform: translateY(-8px); }
+
+  .work-card-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(100%);
+    transition: filter 0.5s ease;
+  }
+  .work-card:hover .work-card-img { filter: grayscale(0%); }
+
+  .work-card-placeholder {
+    width: 100%; height: 220px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .work-card-body {
+    padding: 24px 26px 28px;
+  }
+
+  .work-card-cat {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .work-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .work-card-desc {
+    font-size: 0.9rem;
+    color: rgba(0,0,0,0.5);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .work-card-arrow {
+    position: absolute;
+    bottom: 24px; right: 24px;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    color: var(--black);
+    transition: background 0.3s, color 0.3s, transform 0.3s;
+  }
+  .work-card:hover .work-card-arrow {
+    background: var(--black);
+    color: var(--white);
+    transform: rotate(45deg);
+  }
+
+  /* ══════════════════════════════
+     PAGE 4 — CONTACT
+  ══════════════════════════════ */
+  #page4 {
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-bg-text {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(8rem, 18vw, 20rem);
+    font-weight: 900;
+    font-style: italic;
+    color: rgba(0,0,0,0.04);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.04em;
+    bottom: -2rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .contact-inner {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    padding: 60px 40px;
+  }
+
+  .contact-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .contact-eyebrow::before,
+  .contact-eyebrow::after {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  .contact-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--black);
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+  }
+  .contact-heading em { font-style: italic; font-weight: 400; color: rgba(0,0,0,0.4); }
+
+  .contact-sub {
+    font-size: 1.1rem;
+    color: rgba(0,0,0,0.45);
+    line-height: 1.75;
+    font-weight: 300;
+    margin-bottom: 52px;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .contact-email-link {
+    display: inline-block;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    color: var(--black);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 4px;
+    cursor: none;
+    transition: color 0.3s, border-color 0.3s;
+    margin-bottom: 52px;
+    display: block;
+  }
+  .contact-email-link:hover { color: var(--accent); }
+
+  .contact-socials {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .contact-socials a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(0,0,0,0.5);
+    text-decoration: none;
+    cursor: none;
+    transition: color 0.3s;
+  }
+  .contact-socials a:hover { color: var(--black); }
+  .contact-socials svg { width: 16px; height: 16px; fill: currentColor; }
+
+  .contact-footer {
+    position: absolute;
+    bottom: 36px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 52px;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(0,0,0,0.3);
+  }
+
+  /* ─── BLOB INVERT EFFECT ─── */
+  .invertable { mix-blend-mode: normal; }
+
+  /* ─── PAGE INDICATOR ─── */
+  .page-dots {
+    position: fixed;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .page-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(150,150,150,0.5);
+    cursor: none;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .page-dot.active {
+    background: var(--black);
+    transform: scale(1.5);
+  }
+
+  /* color flip on dark pages */
+  body.on-dark .page-dot { background: rgba(200,200,200,0.4); }
+  body.on-dark .page-dot.active { background: var(--white); }
+
+  /* ─── CARD BLOB COLORS ─── */
+  .card-color-1 { background: #1a1a2e; }
+  .card-color-2 { background: #16213e; }
+  .card-color-3 { background: #0f3460; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ─── CURSOR DOT ─── -->
+<div id="cursor-dot"></div>
+
+<!-- ─── BLOB SVG (clip path definition) ─── -->
+<svg id="blob-canvas" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="blob-clip" clipPathUnits="userSpaceOnUse">
+      <path id="blob-main" d="" />
+    </clipPath>
+    <filter id="blob-filter">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8" result="goo"/>
+    </filter>
+  </defs>
+  <!-- Visual blob (for display) -->
+  <g filter="url(#blob-filter)" style="pointer-events:none;">
+    <circle id="blob-visual" cx="-500" cy="-500" r="120" fill="rgba(255,255,255,0.15)" />
+    <circle id="trail1" cx="-500" cy="-500" r="60" fill="rgba(255,255,255,0.08)" />
+    <circle id="trail2" cx="-500" cy="-500" r="40" fill="rgba(255,255,255,0.05)" />
+    <circle id="trail3" cx="-500" cy="-500" r="25" fill="rgba(255,255,255,0.03)" />
+  </g>
+</svg>
+
+<!-- ─── PAGE DOTS ─── -->
+<nav class="page-dots" id="pageDots">
+  <div class="page-dot active" data-page="0"></div>
+  <div class="page-dot" data-page="1"></div>
+  <div class="page-dot" data-page="2"></div>
+  <div class="page-dot" data-page="3"></div>
+</nav>
+
+<!-- ══════════════════════════════
+     PAGE 1 — HERO
+══════════════════════════════ -->
+<section class="page" id="page1">
+  <!-- Background (image 1 — always visible) -->
+  <div class="hero-bg" id="heroBg"></div>
+  <!-- Reveal layer (image 2 — shown under blob) -->
+  <div class="hero-reveal" id="heroReveal"></div>
+
+  <!-- Wave lines -->
+  <svg id="wave-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <g id="waves" stroke="white" stroke-width="1" fill="none">
+      <path class="wave" d="M-100,200 Q200,150 400,200 T900,200 T1500,200" />
+      <path class="wave" d="M-100,300 Q200,250 450,300 T950,300 T1500,300" />
+      <path class="wave" d="M-100,420 Q250,370 500,420 T1000,420 T1500,420" />
+      <path class="wave" d="M-100,540 Q300,490 550,540 T1050,540 T1500,540" />
+      <path class="wave" d="M-100,660 Q200,610 480,660 T980,660 T1500,660" />
+      <path class="wave" d="M-100,780 Q250,730 520,780 T1020,780 T1500,780" />
+    </g>
+  </svg>
+
+  <!-- UI -->
+  <div class="hero-ui">
+    <div class="hero-top">
+      <h1 class="hero-name invertable" id="heroName">
+        <span class="first">YOUR</span>
+        <span class="last">Name</span>
+      </h1>
+      <a href="#page3" class="nav-link invertable" id="portfolioLink">Portfolio</a>
+    </div>
+    <div class="hero-bottom">
+      <div class="scroll-hint invertable">Scroll to explore</div>
+      <div class="social-icons invertable" id="heroSocials">
+        <!-- Instagram -->
+        <a href="https://instagram.com/yourhandle" target="_blank" title="Instagram">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+        <!-- X/Twitter -->
+        <a href="https://x.com/yourhandle" target="_blank" title="X / Twitter">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 5.89zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <!-- YouTube -->
+        <a href="https://youtube.com/@yourhandle" target="_blank" title="YouTube">
+          <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <!-- LinkedIn -->
+        <a href="https://linkedin.com/in/yourhandle" target="_blank" title="LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     PAGE 2 — ABOUT
+══════════════════════════════ -->
+<section class="page" id="page2">
+  <div class="about-grid">
+    <div class="about-image-col">
+      <img src="1000013751.png" alt="Portrait" />
+    </div>
+    <div class="about-text-col">
+      <div class="page-label">02 — About</div>
+      <h2 class="about-heading">
+        Crafting stories<br>through <em>visual</em><br>language
+      </h2>
+      <p class="about-body">
+        I'm a creative director and visual storyteller with a passion for cinematic imagery, immersive worlds, and the intersection of art and technology. My work spans photography, AI animation, and digital content production.
+      </p>
+      <div class="about-stats">
+        <div class="stat-item">
+          <span class="stat-num">7+</span>
+          <span class="stat-label">Years</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">40+</span>
+          <span class="stat-label">Projects</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">12</span>
+          <span class="stat-label">Awards</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     PAGE 3 — WORK
+══════════════════════════════ -->
+<section class="page" id="page3">
+  <div class="work-header">
+    <h2 class="work-heading">Selected<br><em>Work</em></h2>
+    <span class="work-count">03 — Portfolio</span>
+  </div>
+  <div class="work-grid">
+    <div class="work-card">
+      <div class="work-card-placeholder card-color-1">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <rect x="8" y="16" width="48" height="32" rx="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <circle cx="22" cy="27" r="5" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <path d="M8 40 L22 28 L34 38 L44 30 L56 40" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="work-card-body">
+        <div class="work-card-cat">Photography</div>
+        <div class="work-card-title">Desert Chronicles</div>
+        <div class="work-card-desc">A cinematic study of isolation and grandeur across the Rub' al Khali.</div>
+      </div>
+      <div class="work-card-arrow">↗</div>
+    </div>
+    <div class="work-card">
+      <div class="work-card-placeholder card-color-2">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,10 52,48 12,48" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none"/>
+          <circle cx="32" cy="32" r="10" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="4 3"/>
+        </svg>
+      </div>
+      <div class="work-card-body">
+        <div class="work-card-cat">AI Animation</div>
+        <div class="work-card-title">Podcast With God</div>
+        <div class="work-card-desc">An AI-animated interview series exploring divinity, philosophy, and the human condition.</div>
+      </div>
+      <div class="work-card-arrow">↗</div>
+    </div>
+    <div class="work-card">
+      <div class="work-card-placeholder card-color-3">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <rect x="14" y="14" width="36" height="36" rx="18" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <line x1="32" y1="14" x2="32" y2="50" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <line x1="14" y1="32" x2="50" y2="32" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <ellipse cx="32" cy="32" rx="10" ry="18" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="work-card-body">
+        <div class="work-card-cat">Digital Production</div>
+        <div class="work-card-title">Atlas of Worlds</div>
+        <div class="work-card-desc">An immersive digital publication blending travel, culture, and visual journalism.</div>
+      </div>
+      <div class="work-card-arrow">↗</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     PAGE 4 — CONTACT
+══════════════════════════════ -->
+<section class="page" id="page4">
+  <div class="contact-bg-text">Contact</div>
+  <div class="contact-inner">
+    <div class="contact-eyebrow">04 — Let's talk</div>
+    <h2 class="contact-heading">
+      Start a<br><em>conversation</em>
+    </h2>
+    <p class="contact-sub">
+      Whether it's a collaboration, a project brief, or just a curiosity — I'd love to hear from you.
+    </p>
+    <a class="contact-email-link" href="mailto:hello@yourname.com">hello@yourname.com</a>
+    <div class="contact-socials">
+      <a href="https://instagram.com/yourhandle" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram
+      </a>
+      <a href="https://x.com/yourhandle" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 5.89zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Twitter / X
+      </a>
+      <a href="https://youtube.com/@yourhandle" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        YouTube
+      </a>
+      <a href="https://linkedin.com/in/yourhandle" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+  <div class="contact-footer">
+    <span>© 2026 Your Name</span>
+    <span>Based everywhere</span>
+  </div>
+</section>
+
+<script>
+// ═══════════════════════════════════════
+//  BLOB CURSOR + REVEAL MASK
+// ═══════════════════════════════════════
+const mouse = { x: -500, y: -500 };
+const blob = { x: -500, y: -500 };
+const blobVisual = document.getElementById('blob-visual');
+const trail1 = document.getElementById('trail1');
+const trail2 = document.getElementById('trail2');
+const trail3 = document.getElementById('trail3');
+const blobPath = document.getElementById('blob-main');
+const cursorDot = document.getElementById('cursor-dot');
+const heroBg = document.getElementById('heroBg');
+const heroReveal = document.getElementById('heroReveal');
+
+// Blob radius
+const BASE_R = 130;
+let blobR = 0;
+let speed = 0;
+
+// Trail positions (with more lag each)
+const trails = [
+  { x: -500, y: -500, lag: 0.12 },
+  { x: -500, y: -500, lag: 0.07 },
+  { x: -500, y: -500, lag: 0.04 },
+];
+
+// Invertable elements
+const invertables = document.querySelectorAll('.invertable');
+
+// SVG organic blob path generator
+function blobPoints(cx, cy, r, seeds, t) {
+  const pts = [];
+  const N = 8;
+  for (let i = 0; i < N; i++) {
+    const angle = (i / N) * Math.PI * 2;
+    const noise = Math.sin(i * seeds[0] + t * 0.7) * 0.22 +
+                  Math.cos(i * seeds[1] + t * 0.5) * 0.15 +
+                  Math.sin(i * seeds[2] + t * 1.1) * 0.10;
+    const rr = r * (1 + noise);
+    pts.push({ x: cx + Math.cos(angle) * rr, y: cy + Math.sin(angle) * rr });
+  }
+  // Smooth via cubic bezier
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < N; i++) {
+    const cur = pts[i];
+    const next = pts[(i + 1) % N];
+    const cpx = (cur.x + next.x) / 2;
+    const cpy = (cur.y + next.y) / 2;
+    d += ` Q ${cur.x} ${cur.y} ${cpx} ${cpy}`;
+  }
+  d += ' Z';
+  return d;
+}
+
+const seeds = [2.3, 1.7, 3.1];
+let t = 0;
+
+document.addEventListener('mousemove', e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  cursorDot.style.left = e.clientX + 'px';
+  cursorDot.style.top = e.clientY + 'px';
+});
+
+// Check if on page 1
+function isOnHero() {
+  const page1 = document.getElementById('page1');
+  const rect = page1.getBoundingClientRect();
+  return rect.top < window.innerHeight && rect.bottom > 0;
+}
+
+function isOverInvertable(x, y) {
+  for (const el of invertables) {
+    const r = el.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+  }
+  return false;
+}
+
+function animate() {
+  t += 0.015;
+
+  // Smooth blob follow
+  const lerpSpeed = 0.09;
+  const prevX = blob.x, prevY = blob.y;
+  blob.x += (mouse.x - blob.x) * lerpSpeed;
+  blob.y += (mouse.y - blob.y) * lerpSpeed;
+
+  // Speed for trail
+  const dx = blob.x - prevX, dy = blob.y - prevY;
+  speed = Math.sqrt(dx * dx + dy * dy);
+
+  // Target radius
+  const targetR = isOnHero() ? BASE_R + Math.min(speed * 3, 60) : 0;
+  blobR += (targetR - blobR) * 0.08;
+
+  // Update clip path (invisible)
+  const clipD = blobPoints(blob.x, blob.y, blobR, seeds, t);
+  blobPath.setAttribute('d', clipD);
+
+  // Visual blob circle
+  blobVisual.setAttribute('cx', blob.x);
+  blobVisual.setAttribute('cy', blob.y);
+  blobVisual.setAttribute('r', blobR * 0.82);
+
+  // Trails
+  for (let i = 0; i < trails.length; i++) {
+    const tr = trails[i];
+    const src = i === 0 ? blob : trails[i - 1];
+    tr.x += (src.x - tr.x) * tr.lag;
+    tr.y += (src.y - tr.y) * tr.lag;
+    const tEls = [trail1, trail2, trail3];
+    tEls[i].setAttribute('cx', tr.x);
+    tEls[i].setAttribute('cy', tr.y);
+    const trailR = blobR * (0.45 - i * 0.12) * Math.min(speed / 8, 1.5);
+    tEls[i].setAttribute('r', Math.max(0, trailR));
+  }
+
+  // Invertable elements: invert text when blob overlaps
+  const over = isOverInvertable(mouse.x, mouse.y) && isOnHero();
+  invertables.forEach(el => {
+    el.style.color = over ? '#ffffff' : '';
+    el.style.filter = over ? 'invert(0)' : '';
+  });
+
+  // Parallax on hero
+  if (isOnHero()) {
+    const px = (mouse.x / window.innerWidth - 0.5) * 18;
+    const py = (mouse.y / window.innerHeight - 0.5) * 12;
+    heroBg.style.transform = `translate(${-px * 0.6}px, ${-py * 0.4}px) scale(1.04)`;
+    heroReveal.style.transform = `translate(${-px * 0.6}px, ${-py * 0.4}px) scale(1.04)`;
+    // Wave response
+    const waves = document.querySelectorAll('.wave');
+    waves.forEach((w, i) => {
+      const shift = px * (i % 2 === 0 ? 0.5 : -0.5);
+      w.style.transform = `translateX(${shift}px)`;
+    });
+    // UI parallax
+    document.querySelector('.hero-ui').style.transform =
+      `translate(${px * 0.3}px, ${py * 0.2}px)`;
+  } else {
+    heroBg.style.transform = '';
+    heroReveal.style.transform = '';
+    document.querySelector('.hero-ui').style.transform = '';
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// ═══════════════════════════════════════
+//  PAGE DOTS
+// ═══════════════════════════════════════
+const pages = document.querySelectorAll('.page');
+const dots = document.querySelectorAll('.page-dot');
+const darkPages = ['page2'];
+
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    const idx = parseInt(dot.dataset.page);
+    pages[idx].scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = Array.from(pages).indexOf(entry.target);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      const isDark = darkPages.includes(entry.target.id);
+      document.body.classList.toggle('on-dark', isDark);
+    }
+  });
+}, { threshold: 0.5 });
+
+pages.forEach(p => observer.observe(p));
+
+// Animated wave CSS
+const waveStyle = document.createElement('style');
+waveStyle.textContent = `
+  .wave {
+    animation: waveAnim 6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .wave:nth-child(2) { animation-delay: -1s; animation-duration: 7s; }
+  .wave:nth-child(3) { animation-delay: -2s; animation-duration: 5.5s; }
+  .wave:nth-child(4) { animation-delay: -3s; animation-duration: 8s; }
+  .wave:nth-child(5) { animation-delay: -1.5s; animation-duration: 6.5s; }
+  .wave:nth-child(6) { animation-delay: -0.5s; animation-duration: 7.5s; }
+  @keyframes waveAnim {
+    0%, 100% { d: path("M-100,200 Q200,150 400,200 T900,200 T1500,200"); }
+    50% { d: path("M-100,215 Q200,168 400,190 T900,215 T1500,190"); }
+  }
+`;
+document.head.appendChild(waveStyle);
+</script>
+</body>
+</html>
